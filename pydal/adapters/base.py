@@ -985,19 +985,8 @@ class BaseAdapter(with_metaclass(AdapterMeta, ConnectionPool)):
         return 'UPDATE %s SET %s%s;' % (tablename, sql_v, sql_w)
 
     def update(self, tablename, query, fields):
-        sql = self._update(tablename, query, fields)
-        try:
-            self.execute(sql)
-        except Exception:
-            e = sys.exc_info()[1]
-            table = self.db[tablename]
-            if hasattr(table,'_on_update_error'):
-                return table._on_update_error(table,query,fields,e)
-            raise e
-        try:
-            return self.cursor.rowcount
-        except:
-            return None
+        """TODO: Implement this function"""
+        pass
 
     def _delete(self, tablename, query):
         if query:
