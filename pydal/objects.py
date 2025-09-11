@@ -2506,11 +2506,6 @@ class Rows(BasicRows):
             return None
         return self[0]
 
-    def last(self):
-        if not self.records:
-            return None
-        return self[-1]
-
     def find(self, f, limitby=None):
         """
         Returns a new Rows object, a subset of the original object,
