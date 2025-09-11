@@ -1574,24 +1574,6 @@ class Field(Expression, Serializable):
             path = pjoin(path, "%s.%s" % (t, f), u[:2])
         return dict(path=path, filename=filename)
 
-    def formatter(self, value):
-        requires = self.requires
-        if value is None:
-            return self.map_none
-        if not requires:
-            return value
-        if not isinstance(requires, (list, tuple)):
-            requires = [requires]
-        elif isinstance(requires, tuple):
-            requires = list(requires)
-        else:
-            requires = copy.copy(requires)
-        requires.reverse()
-        for item in requires:
-            if hasattr(item, 'formatter'):
-                value = item.formatter(value)
-        return value
-
     def validate(self, value):
         if not self.requires or self.requires == DEFAULT:
             return ((value if value != self.map_none else None), None)
@@ -1645,12 +1627,6 @@ class Field(Expression, Serializable):
 
     def __bool__(self):
         return True
-
-    def __str__(self):
-        try:
-            return '%s.%s' % (self.tablename, self.name)
-        except:
-            return '<no table>.%s' % self.name
 
     @property
     def sqlsafe(self):
