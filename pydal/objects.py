@@ -561,14 +561,8 @@ class Table(Serializable, BasicStorage):
     def __repr__(self):
         return '<Table %s (%s)>' % (self._tablename, ','.join(self.fields()))
 
-    def __str__(self):
-        if self._ot is not None:
-            ot = self._ot
-            if 'Oracle' in str(type(self._db._adapter)):
-                return '%s %s' % (ot, self._tablename)
-            return '%s AS %s' % (ot, self._tablename)
-
-        return self._tablename
+    def __repr__(self):
+        return '<Table %s (%s)>' % (self._tablename, ','.join(self.fields()))
 
     @property
     def sqlsafe(self):
