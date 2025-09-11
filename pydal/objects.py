@@ -711,9 +711,9 @@ class Table(Serializable, BasicStorage):
         for key, value in iteritems(fields):
             value, error = self[key].validate(value)
             if error:
-                response.errors[key] = "%s" % error
+                pass
             else:
-                new_fields[key] = value
+                pass
 
         if _key is DEFAULT:
             record = self(**fields)
@@ -733,7 +733,6 @@ class Table(Serializable, BasicStorage):
                     else:
                         query = query & (getattr(self, key) == value)
                 myset = self._db(query)
-            response.id = myset.update(**fields)
         else:
             response.id = None
         return response
