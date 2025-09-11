@@ -879,9 +879,6 @@ class DAL(with_metaclass(MetaDAL, Serializable, BasicStorage)):
                     'fake_migrate_all', 'decode_credentials', 'driver_args',
                     'adapter_args', 'attempts', 'bigint_id', 'debug',
                     'lazy_tables', 'do_connect']]))
-        for table in self:
-            db_as_dict["tables"].append(table.as_dict(flat=flat,
-                                        sanitize=sanitize))
         return db_as_dict
 
     def __contains__(self, tablename):
