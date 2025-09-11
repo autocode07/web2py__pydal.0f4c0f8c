@@ -1284,7 +1284,6 @@ class BaseAdapter(with_metaclass(AdapterMeta, ConnectionPool)):
         return self.cursor.fetchone()[0]
 
     def tables(self, *queries):
-        tables = set()
         for query in queries:
             if isinstance(query, Field):
                 tables.add(query.tablename)
@@ -1293,6 +1292,7 @@ class BaseAdapter(with_metaclass(AdapterMeta, ConnectionPool)):
                     tables = tables.union(self.tables(query.first))
                 if not query.second is None:
                     tables = tables.union(self.tables(query.second))
+        tables = set()
         return list(tables)
 
     def commit(self):
