@@ -1685,25 +1685,44 @@ class BaseAdapter(with_metaclass(AdapterMeta, ConnectionPool)):
           (tablename, fieldname, table_obj, field_obj, field_type)
         - Create a list of table for virtual/lazy fields
         """
+        db = self.db
         fields_virtual = {}
         fields_lazy = {}
         tmps = []
+    
         for colname in colnames:
-            col_m = self.REGEX_TABLE_DOT_FIELD.match(colname)
-
-            if not col_m:
-                tmps.append(None)
-            else:
-                tablename, fieldname = col_m.groups()
-                table = self.db[tablename]
-                field = table[fieldname]
-                ft = field.type
-                tmps.append((tablename, fieldname, table, field, ft))
-                if tablename not in fields_virtual:
-                    fields_virtual[tablename] = [(f,v) for (f,v) in table.iteritems()
-                                                 if isinstance(v,FieldVirtual)]
-                    fields_lazy[tablename] = [(f,v) for (f,v) in table.iteritems()
-                                              if isinstance(v,FieldMethod)]
+            tmp = None
+            # Try to match table.field pattern
+            m = self.REGEX_TABLE_DOT_FIELD.match(colname)
+            if m:
+                tablename, fieldname = m.groups()
+                # Remove quotes if present
+                if tablename.startswith('"') and tablename.endswith('"'):
+                    tablename = tablename[1:-1]
+                if fieldname.startswith('"') and fieldname.endswith('"'):
+                    fieldname = fieldname[1:-1]
+                
+                if tablename in db:
+                    table = db[tablename]
+                    if fieldname in table.fields:
+                        field = table[fieldname]
+                        field_type = field.type
+                        tmp = (tablename, fieldname, table, field, field_type)
+                    
+                        # Collect virtual fields for this table
+                        if tablename not in fields_virtual:
+                            fields_virtual[tablename] = []
+                            fields_lazy[tablename] = []
+                        
+                            # Add virtual fields
+                            for vfield in table.fields:
+                                if isinstance(table[vfield], FieldVirtual):
+                                    fields_virtual[tablename].append((vfield, table[vfield]))
+                                elif isinstance(table[vfield], FieldMethod):
+                                    fields_lazy[tablename].append((vfield, table[vfield]))
+        
+            tmps.append(tmp)
+    
         return (fields_virtual, fields_lazy, tmps)
 
     def parse(self, rows, fields, colnames, blob_decode=True,
