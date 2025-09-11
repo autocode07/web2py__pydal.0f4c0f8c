@@ -2064,16 +2064,11 @@ class Set(Serializable):
         fields = [f for f in fields if table[f].type == 'upload'
                    and table[f].uploadfield == True
                    and table[f].autodelete]
-        if not fields:
-            return False
         for record in self.select(*[table[f] for f in fields]):
             for fieldname in fields:
                 field = table[fieldname]
                 oldname = record.get(fieldname, None)
                 if not oldname:
-                    continue
-                if (upload_fields and fieldname in upload_fields and
-                    oldname == upload_fields[fieldname]):
                     continue
                 if field.custom_delete:
                     field.custom_delete(oldname)
@@ -2082,12 +2077,6 @@ class Set(Serializable):
                     if not uploadfolder:
                         uploadfolder = pjoin(
                             self.db._adapter.folder, '..', 'uploads')
-                    if field.uploadseparate:
-                        items = oldname.split('.')
-                        uploadfolder = pjoin(
-                            uploadfolder,
-                            "%s.%s" % (items[0], items[1]),
-                            items[2][:2])
                     oldpath = pjoin(uploadfolder, oldname)
                     if exists(oldpath):
                         os.unlink(oldpath)
