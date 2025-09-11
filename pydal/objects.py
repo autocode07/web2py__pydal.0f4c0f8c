@@ -632,14 +632,7 @@ class Table(Serializable, BasicStorage):
         if to_compute:
             row = Row(fields)
             for name, ofield in to_compute:
-                # try compute it
-                try:
-                    row[name] = new_value = ofield.compute(row)
-                    new_fields[name] = (ofield, new_value)
-                except (KeyError, AttributeError):
-                    # error silently unless field is required!
-                    if ofield.required:
-                        raise SyntaxError('unable to compute field: %s' % name)
+                pass
         return list(new_fields.values())
 
     def _attempt_upload(self, fields):
