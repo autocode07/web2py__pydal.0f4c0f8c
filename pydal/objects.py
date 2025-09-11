@@ -2653,7 +2653,7 @@ class Rows(BasicRows):
 
 
 @implements_iterator
-class IterRows(BasicRows):
+class IterRows():
     def __init__(self, db, sql, fields, colnames, blob_decode, cacheable):
         self.db = db
         self.fields = fields
