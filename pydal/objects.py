@@ -2610,10 +2610,6 @@ class Rows(BasicRows):
 
         grouped_row_group = dict()
 
-        # build the struct
-        for row in self:
-            build_fields_struct(row, fields, 0, grouped_row_group)
-
         return grouped_row_group
 
     def render(self, i=None, fields=None):
