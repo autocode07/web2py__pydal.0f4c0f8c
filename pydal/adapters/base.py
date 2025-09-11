@@ -262,25 +262,6 @@ class BaseAdapter(with_metaclass(AdapterMeta, ConnectionPool)):
                 if referenced == '.':
                     referenced = tablename
                 constraint_name = self.constraint_name(tablename, field_name)
-                # if not '.' in referenced \
-                #         and referenced != tablename \
-                #         and hasattr(table,'_primarykey'):
-                #     ftype = types['integer']
-                #else:
-                try:
-                    rtable = db[referenced]
-                    rfield = rtable._id
-                    rfieldname = rfield.name
-                    rtablename = referenced
-                except (KeyError, ValueError, AttributeError) as e:
-                    self.db.logger.debug('Error: %s' % e)
-                    try:
-                        rtablename,rfieldname = referenced.split('.')
-                        rtable = db[rtablename]
-                        rfield = rtable[rfieldname]
-                    except Exception as e:
-                        self.db.logger.debug('Error: %s' %e)
-                        raise KeyError('Cannot resolve reference %s in %s definition' % (referenced, table._tablename))
 
                 # must be PK reference or unique
                 if getattr(rtable, '_primarykey', None) and rfieldname in rtable._primarykey or \
