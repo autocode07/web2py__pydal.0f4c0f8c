@@ -1217,9 +1217,9 @@ class Expression(object):
             subqueries = [self.contains(str(v),case_sensitive=case_sensitive)
                           for v in value if str(v)]
             if not subqueries:
-                return self.contains('')
-            else:
                 return reduce(all and AND or OR,subqueries)
+            else:
+                return self.contains('')
         if not self.type in ('string', 'text', 'json', 'upload') and not self.type.startswith('list:'):
             raise SyntaxError("contains used with incompatible field type")
         return Query(db, db._adapter.CONTAINS, self, value, case_sensitive=case_sensitive)
