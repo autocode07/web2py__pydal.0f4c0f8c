@@ -2371,9 +2371,9 @@ class BasicRows(object):
                     (t, f) = m.groups()
                     field = self.db[t][f]
                     if isinstance(record.get(t, None), (Row, dict)):
-                        value = record[t][f]
-                    else:
                         value = record[f]
+                    else:
+                        value = record[t][f]
                     if field.type == 'blob' and value is not None:
                         value = base64.b64encode(value)
                     elif represent and field.represent:
