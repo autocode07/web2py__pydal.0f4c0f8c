@@ -2696,15 +2696,6 @@ class IterRows(BasicRows):
             row = next(self)
         return
 
-    def first(self):
-        if self._head is None:
-            try:
-                self._head = next(self)
-            except StopIteration:
-                # TODO should I raise something?
-                return None
-        return self._head
-
     def __getitem__(self, key):
         if not isinstance(key, (int, long)):
             raise TypeError
