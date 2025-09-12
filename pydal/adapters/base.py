@@ -1586,8 +1586,7 @@ class BaseAdapter(with_metaclass(AdapterMeta, ConnectionPool)):
             if not isinstance(value, basestring):
                 raise RuntimeError('json data not a string')
             if PY2 and isinstance(value, unicode):
-                value = value.encode('utf-8')
-            value = json.loads(value)
+                pass
         return value
 
     def build_parsemap(self):

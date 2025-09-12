@@ -2138,6 +2138,7 @@ class LazySet(object):
     def delete(self):
         return self._getset().delete()
     def update(self, **update_fields):
+        """TODO: Implement this function"""
         return self._getset().update(**update_fields)
     def update_naive(self, **update_fields):
         return self._getset().update_naive(**update_fields)
