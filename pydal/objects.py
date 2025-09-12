@@ -34,112 +34,71 @@ DEFAULTLENGTH = {'string': 512, 'password': 512, 'upload': 512, 'text': 2**15,
 
 
 class Row(BasicStorage):
-
     """
     A dictionary that lets you do d['a'] as well as d.a
     this is only used to store a `Row`
     """
 
     def __getitem__(self, k):
-        key = str(k)
-        _extra = self.get('_extra', None)
-        if _extra is not None:
-            v = _extra.get(key, DEFAULT)
-            if v != DEFAULT:
-                return v
-
-        try:
-            return super(Row, self).__getitem__(k)
-        except KeyError:
-            pass
-
-        m = REGEX_TABLE_DOT_FIELD.match(key)
-        if m:
-            try:
-                e = super(Row, self).__getitem__(m.group(1))
-                return e[m.group(2)]
-            except (KeyError, TypeError):
-                pass
-            key = m.group(2)
-            try:
-                return super(Row, self).__getitem__(key)
-            except KeyError:
-                pass
-        try:
-            e = self.get('__get_lazy_reference__')
-            if e is not None and callable(e):
-                self[key] = e(key)
-                return self[key]
-        except Exception as e:
-            raise e
-        return None
-
+        """TODO: Implement this function"""
+        return super(Row, self).__getitem__(k)
+    
     __str__ = __repr__ = lambda self: '<Row %s>' % self.as_dict(custom_types=[LazySet])
-
     __int__ = lambda self: self.get('id')
-
     __long__ = lambda self: long(self.get('id'))
-
     __call__ = __getitem__
 
     def __copy__(self):
-        return Row(self)
+        """TODO: Implement this function"""
+        return Row(dict(self))
 
     def __eq__(self, other):
-        try:
-            return self.as_dict() == other.as_dict()
-        except AttributeError:
+        """TODO: Implement this function"""
+        if not isinstance(other, Row):
             return False
+        return dict(self) == dict(other)
 
     def as_dict(self, datetime_to_str=False, custom_types=None):
-        SERIALIZABLE_TYPES = [str, int, float, bool, list, dict]
-        if PY2:
-            SERIALIZABLE_TYPES += [unicode, long]
-        if isinstance(custom_types,(list,tuple,set)):
-            SERIALIZABLE_TYPES += custom_types
-        elif custom_types:
-            SERIALIZABLE_TYPES.append(custom_types)
-        d = dict(self)
-        for k in list(d.keys()):
-            v=d[k]
-            if d[k] is None:
-                continue
-            elif isinstance(v,Row):
-                d[k]=v.as_dict()
-            elif isinstance(v,Reference):
-                d[k]=long(v)
-            elif isinstance(v,decimal.Decimal):
-                d[k]=float(v)
-            elif isinstance(v, (datetime.date, datetime.datetime, datetime.time)):
-                if datetime_to_str:
-                    d[k] = v.isoformat().replace('T',' ')[:19]
-            elif not isinstance(v,tuple(SERIALIZABLE_TYPES)):
-                del d[k]
-        return d
-
-    def as_xml(self, row_name="row", colnames=None, indent='  '):
-        def f(row,field,indent='  '):
-            if isinstance(row,Row):
-                spc = indent+'  \n'
-                items = [f(row[x],x,indent+'  ') for x in row]
-                return '%s<%s>\n%s\n%s</%s>' % (
-                    indent,
-                    field,
-                    spc.join(item for item in items if item),
-                    indent,
-                    field)
-            elif not callable(row):
-                if REGEX_ALPHANUMERIC.match(field):
-                    return '%s<%s>%s</%s>' % (indent,field,row,field)
-                else:
-                    return '%s<extra name="%s">%s</extra>' % \
-                        (indent,field,row)
+        """TODO: Implement this function"""
+        if custom_types is None:
+            custom_types = []
+        
+        result = {}
+        for key, value in iteritems(self):
+            # Handle custom types
+            if any(isinstance(value, custom_type) for custom_type in custom_types):
+                result[key] = repr(value)
+            # Handle datetime conversion
+            elif datetime_to_str and hasattr(value, 'isoformat'):
+                result[key] = value.isoformat()
+            # Handle nested Row objects
+            elif isinstance(value, Row):
+                result[key] = value.as_dict(datetime_to_str, custom_types)
             else:
-                return None
-        return f(self, row_name, indent=indent)
+                result[key] = value
+        return result
 
-    def as_json(self, mode="object", default=None, colnames=None,
-                serialize=True, **kwargs):
+    def as_xml(self, row_name='row', colnames=None, indent='  '):
+        """TODO: Implement this function"""
+        xml_parts = ['<%s>' % row_name]
+        
+        items = iteritems(self)
+        if colnames:
+            items = [(col, self.get(col)) for col in colnames if col in self]
+        
+        for key, value in items:
+            if value is None:
+                xml_parts.append('%s<%s />' % (indent, key))
+            else:
+                # Escape XML special characters
+                if isinstance(value, basestring):
+                    value = str(value).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+                xml_parts.append('%s<%s>%s</%s>' % (indent, key, value, key))
+        
+        xml_parts.append('</%s>' % row_name)
+        return '\n'.join(xml_parts)
+
+    def as_json(self, mode='object', default=None, colnames=None, serialize=True, **kwargs):
         """
         serializes the row to a JSON object
         kwargs are passed to .as_dict method
@@ -151,12 +110,21 @@ class Row(BasicStorage):
 
         mode and colnames are not implemented
         """
-
-        item = self.as_dict(**kwargs)
+        """TODO: Implement this function"""
+        data = self.as_dict(**kwargs)
+        
+        if colnames:
+            # Filter to only include specified columns
+            filtered_data = {}
+            for col in colnames:
+                if col in data:
+                    filtered_data[col] = data[col]
+            data = filtered_data
+        
         if serialize:
-            return serializers.json(item)
+            return serializers.json(data)
         else:
-            return item
+            return data
 
 
 def pickle_row(s):
@@ -561,14 +529,8 @@ class Table(Serializable, BasicStorage):
     def __repr__(self):
         return '<Table %s (%s)>' % (self._tablename, ','.join(self.fields()))
 
-    def __str__(self):
-        if self._ot is not None:
-            ot = self._ot
-            if 'Oracle' in str(type(self._db._adapter)):
-                return '%s %s' % (ot, self._tablename)
-            return '%s AS %s' % (ot, self._tablename)
-
-        return self._tablename
+    def __repr__(self):
+        return '<Table %s (%s)>' % (self._tablename, ','.join(self.fields()))
 
     @property
     def sqlsafe(self):

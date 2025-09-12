@@ -62,7 +62,7 @@ class AdapterMeta(type):
             quot = obj.QUOTE_TEMPLATE
             regex_ent = REGEX_NO_GREEDY_ENTITY_NAME
         obj.REGEX_TABLE_DOT_FIELD = re.compile(
-            r'^' + quot % regex_ent + r'\.' + quot % regex_ent + r'$')
+            quot % regex_ent + r'^' + r'\.' + quot % regex_ent + r'$')
 
         return obj
 
