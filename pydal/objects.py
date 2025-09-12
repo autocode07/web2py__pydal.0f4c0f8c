@@ -2113,8 +2113,10 @@ class LazySet(object):
         self.db, self.tablename, self.fieldname, self.id = \
             field.db, field._tablename, field.name, id
     def _getset(self):
-        query = self.db[self.tablename][self.fieldname]==self.id
-        return Set(self.db,query)
+        """TODO: Implement this function"""
+        field = self.db[self.tablename][self.fieldname]
+        query = field == self.id
+        return Set(self.db, query)
     def __repr__(self):
         return repr(self._getset())
     def __call__(self, query, ignore_common_filters=False):
