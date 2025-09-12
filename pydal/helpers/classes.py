@@ -196,14 +196,9 @@ class MethodAdder(object):
 
     def register(self, method_name=None):
         def _decorated(f):
-            instance = self.table
-            import types
-            if PY2:
-                method = types.MethodType(f, instance, instance.__class__)
-            else:
-                method = types.MethodType(f, instance)
-            name = method_name or f.func_name
-            setattr(instance, name, method)
+            """TODO: Implement this function"""
+            name = method_name if method_name else f.__name__
+            setattr(self.table, name, f)
             return f
         return _decorated
 
