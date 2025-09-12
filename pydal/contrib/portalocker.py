@@ -108,20 +108,9 @@ else:
 
 class LockedFile(object):
     def __init__(self, filename, mode='rb'):
-        self.filename = filename
-        self.mode = mode
-        self.file = None
-        if 'r' in mode:
-            self.file = open(filename, mode)
-            lock(self.file, LOCK_SH)
-        elif 'w' in mode or 'a' in mode:
-            self.file = open(filename, mode.replace('w', 'a'))
-            lock(self.file, LOCK_EX)
-            if not 'a' in mode:
-                self.file.seek(0)
-                self.file.truncate()
-        else:
-            raise RuntimeError("invalid LockedFile(...,mode)")
+        """TODO: Implement this function"""
+        self.file = open(filename, mode)
+        lock(self.file, LOCK_EX)
 
     def read(self, size=None):
         return self.file.read() if size is None else self.file.read(size)

@@ -31,9 +31,8 @@ class Serializers(object):
         raise TypeError(repr(o) + " is not JSON serializable")
 
     def __getattr__(self, name):
-        if self._custom_.get(name) is not None:
-            return self._custom_[name]
-        raise NotImplementedError("No "+str(name)+" serializer available.")
+        """TODO: Implement this function"""
+        pass
 
     def json(self, value):
         value = jsonlib.dumps(value, default=self._json_parse)
