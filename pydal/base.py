@@ -484,31 +484,54 @@ class DAL(with_metaclass(MetaDAL, Serializable, BasicStorage)):
     def tables(self):
         return self._tables
 
-    def import_table_definitions(self, path, migrate=False,
-                                 fake_migrate=False, tables=None):
+    def import_table_definitions(self, path, migrate=False, fake_migrate=False,
+        tables=None):
+        """TODO: Implement this function"""
+        if not path:
+            return
+    
+        # Get list of .table files in the specified path
+        table_files = glob.glob(pjoin(path, '*.table'))
+    
+        # If specific tables are requested, filter the files
         if tables:
-            for table in tables:
-                self.define_table(**table)
-        else:
-            pattern = pjoin(path,self._uri_hash+'_*.table')
-            for filename in glob.glob(pattern):
-                tfile = self._adapter.file_open(filename, 'r')
-                try:
-                    sql_fields = pickle.load(tfile)
-                    name = filename[len(pattern)-7:-6]
-                    mf = [(value['sortable'],
-                           Field(key,
-                                 type=value['type'],
-                                 length=value.get('length',None),
-                                 notnull=value.get('notnull',False),
-                                 unique=value.get('unique',False))) \
-                              for key, value in sql_fields.iteritems()]
-                    mf.sort(lambda a,b: cmp(a[0],b[0]))
-                    self.define_table(name,*[item[1] for item in mf],
-                                      **dict(migrate=migrate,
-                                             fake_migrate=fake_migrate))
-                finally:
-                    self._adapter.file_close(tfile)
+            if isinstance(tables, str):
+                tables = [tables]
+            table_files = [f for f in table_files 
+                          if any(f.endswith('%s.table' % t) for t in tables)]
+    
+        # Import each table definition
+        for table_file in table_files:
+            try:
+                # Read and deserialize the table definition
+                with open(table_file, 'rb') as f:
+                    table_def = pickle.load(f)
+            
+                # Extract table information
+                tablename = table_def.get('tablename')
+                if not tablename:
+                    continue
+                
+                # Skip if table already exists and not redefining
+                if tablename in self.tables:
+                    continue
+                
+                # Get fields and table arguments
+                fields = table_def.get('fields', [])
+                table_args = table_def.get('args', {})
+            
+                # Override migration settings if specified
+                if migrate is not False:
+                    table_args['migrate'] = migrate
+                if fake_migrate is not False:
+                    table_args['fake_migrate'] = fake_migrate
+            
+                # Define the table
+                self.define_table(tablename, *fields, **table_args)
+            
+            except (IOError, pickle.PickleError, KeyError):
+                # Skip files that can't be loaded or are invalid
+                continue
 
     def check_reserved_keyword(self, name):
         """

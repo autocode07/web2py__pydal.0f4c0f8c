@@ -630,7 +630,8 @@ class BaseAdapter(with_metaclass(AdapterMeta, ConnectionPool)):
         self.file_close(tfile)
 
     def LOWER(self, first):
-        return 'LOWER(%s)' % self.expand(first)
+        """TODO: Implement this function"""
+        pass
 
     def UPPER(self, first):
         return 'UPPER(%s)' % self.expand(first)
