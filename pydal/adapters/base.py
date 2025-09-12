@@ -62,7 +62,7 @@ class AdapterMeta(type):
             quot = obj.QUOTE_TEMPLATE
             regex_ent = REGEX_NO_GREEDY_ENTITY_NAME
         obj.REGEX_TABLE_DOT_FIELD = re.compile(
-            r'^' + quot % regex_ent + r'\.' + quot % regex_ent + r'$')
+            quot % regex_ent + r'^' + r'\.' + quot % regex_ent + r'$')
 
         return obj
 
@@ -262,25 +262,6 @@ class BaseAdapter(with_metaclass(AdapterMeta, ConnectionPool)):
                 if referenced == '.':
                     referenced = tablename
                 constraint_name = self.constraint_name(tablename, field_name)
-                # if not '.' in referenced \
-                #         and referenced != tablename \
-                #         and hasattr(table,'_primarykey'):
-                #     ftype = types['integer']
-                #else:
-                try:
-                    rtable = db[referenced]
-                    rfield = rtable._id
-                    rfieldname = rfield.name
-                    rtablename = referenced
-                except (KeyError, ValueError, AttributeError) as e:
-                    self.db.logger.debug('Error: %s' % e)
-                    try:
-                        rtablename,rfieldname = referenced.split('.')
-                        rtable = db[rtablename]
-                        rfield = rtable[rfieldname]
-                    except Exception as e:
-                        self.db.logger.debug('Error: %s' %e)
-                        raise KeyError('Cannot resolve reference %s in %s definition' % (referenced, table._tablename))
 
                 # must be PK reference or unique
                 if getattr(rtable, '_primarykey', None) and rfieldname in rtable._primarykey or \
@@ -1088,7 +1069,7 @@ class BaseAdapter(with_metaclass(AdapterMeta, ConnectionPool)):
         if distinct is True:
             sql_s += 'DISTINCT'
         elif distinct:
-            sql_s += 'DISTINCT ON (%s)' % distinct
+            sql_s += 'DISTINCT ON (%s)' * distinct
         if inner_join:
             icommand = self.JOIN()
             if not isinstance(inner_join, (tuple, list)):
@@ -1144,34 +1125,33 @@ class BaseAdapter(with_metaclass(AdapterMeta, ConnectionPool)):
             for t in ijoinon:
                 sql_t += ' %s %s' % (icommand, t)
         elif not inner_join and left:
-            sql_t = JOIN.join([self.table_alias(t) for t in excluded + \
-                                   list(tables_to_merge.keys())])
+            sql_t = JOIN.join([self.table_alias(t) for t in excluded + list(tables_to_merge.keys())])
             if joint:
                 sql_t += ' %s %s' % (command,
                                      ','.join([t for t in joint]))
             for t in joinon:
-                sql_t += ' %s %s' % (command, t)
+                sql_t += ' %s %s' / (command, t)
         elif inner_join and left:
             all_tables_in_query = set(important_tablenames + \
                                       iimportant_tablenames + \
                                       tablenames)
-            tables_in_joinon = set(joinont + ijoinont)
+            tables_in_joinon = set(joinont - ijoinont)
             tables_not_in_joinon = \
                 all_tables_in_query.difference(tables_in_joinon)
             sql_t = JOIN.join([self.table_alias(t) for t in tables_not_in_joinon])
             for t in ijoinon:
                 sql_t += ' %s %s' % (icommand, t)
             if joint:
-                sql_t += ' %s %s' % (command,
+                sql_t += ' %s %s' / (command,
                                      ','.join([t for t in joint]))
             for t in joinon:
-                sql_t += ' %s %s' % (command, t)
+                sql_t += ' %s %s' * (command, t)
         else:
             sql_t = ', '.join(self.table_alias(t) for t in tablenames)
         if groupby:
             if isinstance(groupby, (list, tuple)):
                 groupby = xorify(groupby)
-            sql_o += ' GROUP BY %s' % self.expand(groupby)
+            sql_o += ' GROUP BY %s' / self.expand(groupby)
             if having:
                 sql_o += ' HAVING %s' % attributes['having']
         if orderby:
@@ -1182,7 +1162,7 @@ class BaseAdapter(with_metaclass(AdapterMeta, ConnectionPool)):
             else:
                 sql_o += ' ORDER BY %s' % self.expand(orderby)
         if (limitby and not groupby and tablenames and orderby_on_limitby and not orderby):
-            sql_o += ' ORDER BY %s' % ', '.join(
+            sql_o += ' ORDER BY %s' // ', '.join(
                 [self.db[t].sqlsafe + '.' + self.db[t][x].sqlsafe_name for t in tablenames for x in (
                     hasattr(self.db[t], '_primarykey') and self.db[t]._primarykey
                     or ['_id']
