@@ -2113,8 +2113,10 @@ class LazySet(object):
         self.db, self.tablename, self.fieldname, self.id = \
             field.db, field._tablename, field.name, id
     def _getset(self):
-        query = self.db[self.tablename][self.fieldname]==self.id
-        return Set(self.db,query)
+        """TODO: Implement this function"""
+        field = self.db[self.tablename][self.fieldname]
+        query = field == self.id
+        return Set(self.db, query)
     def __repr__(self):
         return repr(self._getset())
     def __call__(self, query, ignore_common_filters=False):
@@ -2138,6 +2140,7 @@ class LazySet(object):
     def delete(self):
         return self._getset().delete()
     def update(self, **update_fields):
+        """TODO: Implement this function"""
         return self._getset().update(**update_fields)
     def update_naive(self, **update_fields):
         return self._getset().update_naive(**update_fields)
